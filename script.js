@@ -644,15 +644,18 @@ addEventListener('pointermove', e => {
 }, {passive: true});
 document.addEventListener('mouseleave', () => { cur.classList.add('hide'); wx = wy = -1e4; });
 
+// touch: only a clean tap counts, not a finger that wandered around the cards
+let tapX = 0, tapY = 0, tapT = 0;
+cv.addEventListener('pointerdown', e => { tapX = e.clientX; tapY = e.clientY; tapT = performance.now(); }, {passive: true});
 cv.addEventListener('click', e => {
   wake();
+  if (lastPtr !== 'mouse' && (Math.hypot(e.clientX - tapX, e.clientY - tapY) > 12 || performance.now() - tapT > 450)) return;
   const c = snapped || (hovered && hovered.p ? hovered : hit(e.clientX, e.clientY));
   if (!c) return;
   const ci = cols.findIndex(col => col.cards.includes(c));
   if (vOpen || Q > 0) return;
   if (c.p) { picked = c; openVideo(c.p); }
-  else if (!MOB) setCollapsed(true);
-  else { c.bump = 0.35; }
+  else setCollapsed(true);
 });
 
 function setCollapsed(v) {
@@ -687,12 +690,18 @@ function push(dy) {
 
 addEventListener('wheel', e => { scrollCol = e.target.closest ? e.target.closest(MOB ? '.bio .txt' : '.bio .lst, .bio .col') : null; if (!vOpen && Q === 0 && !popOpen) { wake(); push(e.deltaY); } }, {passive: true});
 
-let ty = null;
-addEventListener('touchstart', e => { ty = e.touches[0].clientY; scrollCol = e.target.closest ? e.target.closest(MOB ? '.bio .txt' : '.bio .lst, .bio .col') : null; }, {passive: true});
+let ty = null, sx0 = 0, sy0 = 0, st0 = 0;
+addEventListener('touchstart', e => { ty = e.touches[0].clientY; sx0 = e.touches[0].clientX; sy0 = ty; st0 = performance.now(); scrollCol = e.target.closest ? e.target.closest(MOB ? '.bio .txt' : '.bio .lst, .bio .col') : null; }, {passive: true});
 addEventListener('touchmove', e => {
   if (ty === null || popOpen) return;
   const y = e.touches[0].clientY;
-  push((ty - y) * 1.5); ty = y;
+  if (collapsed) push((ty - y) * 1.5); // in the text: pull down from the top to go back out
+  ty = y;
+}, {passive: true});
+addEventListener('touchend', e => {
+  if (collapsed || popOpen || vOpen || Q > 0 || !e.changedTouches.length) return;
+  const t = e.changedTouches[0], dx = t.clientX - sx0, dy = sy0 - t.clientY;
+  if (dy > 70 && dy > Math.abs(dx) * 1.5 && performance.now() - st0 < 700) setCollapsed(true);
 }, {passive: true});
 
 document.getElementById('home').addEventListener('click', () => setCollapsed(false));
@@ -767,6 +776,11 @@ addEventListener('pointermove', e => {
   if (e.pointerType !== 'mouse' || !bio.classList.contains('on')) return;
   if (vanishQ) return;
   vanishQ = requestAnimationFrame(() => { vanishQ = null; vanishAt(e.clientX, e.clientY); });
+}, {passive: true});
+addEventListener('touchmove', e => {
+  if (!bio.classList.contains('on') || vanishQ) return;
+  const t = e.touches[0];
+  vanishQ = requestAnimationFrame(() => { vanishQ = null; vanishAt(t.clientX, t.clientY); });
 }, {passive: true});
 // phones: "3 / 9" under the strip of pieces
 function vcount() {
@@ -1050,19 +1064,11 @@ if (document.fonts) document.fonts.ready.then(() => layout());
 // grain tiles: drawn once, then baked into the card images, the page and the buttons
 function makeTile(dark) {
   const t = document.createElement('canvas'); t.width = t.height = 160;
-  const g = t.getContext('2d'), d = g.createImageData(160, 160), a = d.data;
-  for (let i = 0; i < a.length; i += 4) {
-    const v = Math.random();
-    if (dark) { if (v < 0.3) { a[i] = a[i + 1] = a[i + 2] = 0; a[i + 3] = 6 + Math.random() * 16; } }
-    else if (v < 0.035) { a[i] = a[i + 1] = a[i + 2] = 255; a[i + 3] = 14 + Math.random() * 16; }
-  }
-  g.putImageData(d, 0, 0);
-  return t;
+  return t; // grain switched off: the tiles stay blank, so nothing is drawn
 }
 const DARK = makeTile(true), LIGHTSPECK = makeTile(false);
-document.body.style.backgroundImage = `url(${LIGHTSPECK.toDataURL()})`;
-document.getElementById('peek').style.backgroundImage = `url(${DARK.toDataURL()}), url(assets/ravi.jpg)`;
-document.querySelectorAll('.vx,.vp,.vn').forEach(b => b.style.backgroundImage = `url(${DARK.toDataURL()}), linear-gradient(#5cff5c,#00cc00)`);
+document.getElementById('peek').style.backgroundImage = `url(assets/ravi.jpg)`;
+document.querySelectorAll('.vx,.vp,.vn').forEach(b => b.style.backgroundImage = `linear-gradient(#5cff5c,#00cc00)`);
 
 console.log('%cd1 $ s "hello" # room 0.3\n-- you found the console. try typing hush on the page.', 'font-family:monospace;color:#31AF00');
 }
