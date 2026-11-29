@@ -89,7 +89,8 @@ const sepFs = () => MOB ? 17 : 18, sepLh = () => MOB ? 24 : 26; // a touch of ai
 const mHeads = () => [...document.querySelectorAll('.bio .mpieces > h2, .bio .lst .row > h2')];
 function layout() {
   SPR = new Map();
-  DPR = Math.min(2, devicePixelRatio || 1);
+  // sharp at any zoom: account for browser zoom and pinch-zoom, up to 3x so big screens stay fast
+  DPR = Math.min(3, (devicePixelRatio || 1) * ((window.visualViewport && visualViewport.scale) || 1));
   VW = innerWidth; VH = innerHeight;
   cv.width = VW * DPR; cv.height = VH * DPR;
   cv2.width = VW * DPR; cv2.height = VH * DPR;
@@ -1056,7 +1057,9 @@ function frame(now) {
 }
 
 let rt;
-addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { layout(); if (vOpen) placeVideo(); if (popOpen) sizePop(); }, 120); });
+const relayout = () => { clearTimeout(rt); rt = setTimeout(() => { layout(); if (vOpen) placeVideo(); if (popOpen) sizePop(); }, 120); };
+addEventListener('resize', relayout);
+if (window.visualViewport) visualViewport.addEventListener('resize', relayout); // pinch-zoom: redraw at the new sharpness
 layout();
 requestAnimationFrame(frame);
 if (document.fonts) document.fonts.ready.then(() => layout());
