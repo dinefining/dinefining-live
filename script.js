@@ -13,15 +13,15 @@ const EMBED = true;
 
 const PROJECTS = [
   {t: 'Midsummer Jam', m: 'Tidal Cycles', k: 'Piece', yt: 'yu1H1CDpYig'},
+  {t: 'Dedicat', m: 'Coded music with Tidal Cycles', k: 'Piece', yt: 'bPvG42piodU'},
   {t: 'My Dog Can’t Get Enough Of Coke', m: 'Tidal Cycles & Hydra', k: 'Piece', yt: 'RejAFQb8uoY'},
-  {t: 'Fermi', m: 'Tidal Cycles & Hydra', k: 'Piece', yt: 'M-kJGKlqnck'},
-  {t: 'December', m: 'Tidal Cycles & Hydra', k: 'Piece', yt: '3WN4bQZVVB8'},
-  {t: 'Remnants', m: 'Tidal Cycles & Hydra', k: 'Piece', yt: '0oXDRwqT9Lc'},
-  {t: 'Intr0', m: 'Tidal Cycles & Hydra', k: 'Piece', yt: 'g2dHSozVDDQ'},
   {t: 'Shudh Schrott', m: 'Performed at Kunsthalle Düsseldorf', k: 'Piece', yt: 'FYQBgpGzx0A'},
+  {t: 'Fermi', m: 'Tidal Cycles & Hydra', k: 'Piece', yt: 'M-kJGKlqnck'},
+  {t: 'Intr0', m: 'Tidal Cycles & Hydra', k: 'Piece', yt: 'g2dHSozVDDQ'},
+  {t: 'Remnants', m: 'Tidal Cycles & Hydra', k: 'Piece', yt: '0oXDRwqT9Lc'},
+  {t: 'December', m: 'Tidal Cycles & Hydra', k: 'Piece', yt: '3WN4bQZVVB8'},
   {t: 'Buttercup', m: 'Performed at Kunsthalle Düsseldorf', k: 'Piece', yt: 'thxyf0M7h1M'},
-  {t: 'Xerox', m: 'Performed at Kunsthalle Düsseldorf', k: 'Piece', yt: 'qThgh7pGzWw'},
-  {t: 'Dedicat', m: 'Coded music with Tidal Cycles', k: 'Piece', yt: 'bPvG42piodU'}
+  {t: 'Xerox', m: 'Performed at Kunsthalle Düsseldorf', k: 'Piece', yt: 'qThgh7pGzWw'}
 ];
 
 
